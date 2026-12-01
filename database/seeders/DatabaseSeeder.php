@@ -3,23 +3,25 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        // Remove Laravel's default demo account if it was ever seeded
+        User::where('email', 'test@example.com')->delete();
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        $admin = config('clinic.admin');
+
+        if (empty($admin['email']) || empty($admin['password'])) {
+            $this->command?->warn('ADMIN_EMAIL / ADMIN_PASSWORD not set - skipping admin user.');
+            return;
+        }
+
+        User::updateOrCreate(
+            ['email' => $admin['email']],
+            ['name' => $admin['name'], 'password' => $admin['password']] // hashed automatically by the model
+        );
     }
 }
