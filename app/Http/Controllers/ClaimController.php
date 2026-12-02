@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Claim;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
 
 class ClaimController extends Controller
 {
@@ -28,6 +29,23 @@ class ClaimController extends Controller
 
         $claim->update($validated);
         return response()->json($claim);
+    }
+
+    /**
+     * Returns a short-lived signed URL for the PDF, so the phone's browser
+     * can download it without needing the API token.
+     */
+    public function exportLink($id)
+    {
+        $claim = Claim::findOrFail($id);
+
+        return response()->json([
+            'url' => URL::temporarySignedRoute(
+                'claims.export-pdf',
+                now()->addMinutes(10),
+                ['id' => $claim->id]
+            ),
+        ]);
     }
 
     public function exportPdf($id)

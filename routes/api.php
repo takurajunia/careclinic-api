@@ -10,6 +10,12 @@ use App\Http\Controllers\AuthController;
 // Public: login only, limited to 5 attempts per minute.
 Route::post('login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 
+// Claim PDF download, opened in the phone's browser via a short-lived signed URL
+// (issued by claims/{id}/export-link below), since the browser has no API token.
+Route::get('claims/{id}/export-pdf', [ClaimController::class, 'exportPdf'])
+    ->middleware('signed')
+    ->name('claims.export-pdf');
+
 // Everything else requires a valid token.
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('me', [AuthController::class, 'me']);
@@ -30,7 +36,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Claims
     Route::get('claims', [ClaimController::class, 'index']);
-    Route::get('claims/{id}/export-pdf', [ClaimController::class, 'exportPdf']);
+    Route::get('claims/{id}/export-link', [ClaimController::class, 'exportLink']);
     Route::get('claims/{id}', [ClaimController::class, 'show']);
     Route::put('claims/{id}', [ClaimController::class, 'update']);
 
