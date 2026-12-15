@@ -12,16 +12,28 @@ class DatabaseSeeder extends Seeder
         // Remove Laravel's default demo account if it was ever seeded
         User::where('email', 'test@example.com')->delete();
 
-        $admin = config('clinic.admin');
+        $this->seedUser('admin', 'ADMIN_EMAIL / ADMIN_PASSWORD');
+        $this->seedUser('reviewer', 'REVIEWER_EMAIL / REVIEWER_PASSWORD');
+    }
 
-        if (empty($admin['email']) || empty($admin['password'])) {
-            $this->command?->warn('ADMIN_EMAIL / ADMIN_PASSWORD not set - skipping admin user.');
+    /**
+     * Creates the account from config/clinic.php, or updates its name and
+     * password if it already exists. Safe to run on every deploy.
+     */
+    private function seedUser(string $key, string $envNames): void
+    {
+        $account = config("clinic.$key");
+
+        if (empty($account['email']) || empty($account['password'])) {
+            $this->command?->warn("$envNames not set - skipping $key user.");
             return;
         }
 
         User::updateOrCreate(
-            ['email' => $admin['email']],
-            ['name' => $admin['name'], 'password' => $admin['password']] // hashed automatically by the model
+            ['email' => $account['email']],
+            ['name' => $account['name'], 'password' => $account['password']] // hashed automatically by the model
         );
+
+        $this->command?->info("Seeded $key user: {$account['email']}");
     }
 }
